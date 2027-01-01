@@ -1,0 +1,66 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "i572124.cds",
+  "name": "SAP CAP CDS",
+  "description": "CDS language for SAP CAP: highlighting, the CDS language server (@sap/cds-lsp) and format-cds",
+  "version": "0.1.0",
+  "winc": ">=0.3.1031-nightly.6",
+  "license": "MIT",
+  "categories": ["languages"],
+  "permissions": [
+    { "kind": "process", "command": "cds-lsp" },
+    { "kind": "process", "command": "format-cds" }
+  ],
+  "requires": [
+    {
+      "program": "cds-lsp",
+      "message": "Install the CDS language server with npm install -g @sap/cds-lsp (needs Node.js 24.16 or later).",
+      "url": "https://www.npmjs.com/package/@sap/cds-lsp"
+    }
+  ],
+  "contributes": {
+    "fileIcons": [
+      { "icon": "icons/cds.svg", "extensions": ["cds"] }
+    ],
+    "languages": [
+      {
+        "id": "cds",
+        "name": "SAP CDS",
+        "extensions": ["cds"],
+        "grammar": "syntaxes/cds.syntax",
+        "editor": { "tabWidth": 2, "insertSpaces": true },
+        "folding": { "imports": "^\\s*using\\b" }
+      }
+    ],
+    "languageServers": [
+      {
+        "language": "cds",
+        "command": "cds-lsp",
+        "args": ["--stdio"],
+        "localBin": ["node_modules/.bin"],
+        "settingsSection": "cds",
+        "initializationOptions": {
+          "cds": {
+            "workspaceValidationMode": "ActiveEditorOnly",
+            "workspace": {
+              "compileFilesSeparately": true,
+              "scanCsn": "Off",
+              "persistency": { "indexAllAfterStartup": false }
+            },
+            "contributions": { "enablement": { "odata": false } }
+          }
+        },
+        "rootMarkers": [{ "files": [".cdsrc.json", "package.json"], "pick": "nearest" }]
+      }
+    ],
+    "formatters": [
+      {
+        "language": "cds",
+        "command": "format-cds -",
+        "localBin": ["node_modules/.bin"]
+      }
+    ]
+  }
+}

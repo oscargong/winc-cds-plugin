@@ -1,0 +1,77 @@
+# SAP CAP CDS (CDL)
+language cds
+name SAP CDS
+extensions cds
+comment line "//"
+comment block "/*" "*/"
+indent-after "{(["
+indent-unit "  "
+name-sigils "$"
+
+keywords keyword
+  namespace using from as service context entity type aspect event annotate extend with
+  projection on select where group by having order asc desc limit offset key many to one of
+  Association association Composition composition action function returns virtual default not
+  null localized excluding exists define view distinct inner left right full outer cross join
+  case when then else end and or is in like between all any some mixin into columns elements
+  actions parameters redirected abstract masked enum array of union except intersect minus
+  cast nulls first last escape new
+keywords type
+  UUID Boolean Integer Int16 Int32 Int64 UInt8 Decimal Double Date Time DateTime Timestamp
+  String LargeString Binary LargeBinary Vector Map DecimalFloat Integer64 BinaryFloat
+  LocalDate LocalTime UTCDateTime UTCTimestamp
+keywords builtin
+  true false $self $projection $now $user $at $valid $session $tenant $locale $parameters
+role word capitalized -> type
+role word before ( -> function
+role word before : -> property
+role word after entity aspect type service context event extend annotate projection -> type
+role word after action function -> function
+
+mode code
+  @spaces
+  /\/\*/   comment push block-comment
+  /\/\/.*/   comment
+  /```/   string push text-block
+  /`/   string push template
+  /'/   string push single
+  /"/   variable push quoted-identifier
+  /!\[[^\]]*\]/   variable
+  /@\(?[A-Za-z_][A-Za-z0-9_.]*(?:#[A-Za-z0-9_]+)?/   decorator
+  /#[A-Za-z_][A-Za-z0-9_]*/   builtin
+  /[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/   number
+  /\$?[A-Za-z_][A-Za-z0-9_]*/   word
+
+mode block-comment kind comment
+  /\*\//   comment pop
+  /[^*]+/   comment
+
+mode single kind string
+  /''/   escape
+  /'/   string pop
+  /[^']+/   string
+
+mode quoted-identifier kind variable
+  /""/   escape
+  /"/   variable pop
+  /[^"]+/   variable
+
+mode template kind string
+  /\\(?:.|$)/   escape
+  /\$\{/   interpolation push interp
+  /`/   string pop
+  /[^`\\$]+/   string
+  /\$/   string
+
+mode text-block kind string
+  /\\(?:.|$)/   escape
+  /\$\{/   interpolation push interp
+  /```/   string pop
+  /[^`\\$]+/   string
+  /[`$]/   string
+
+mode interp base code
+  /\}/   interpolation pop
+
+fragment spaces
+  /[ \t]+/   skip
